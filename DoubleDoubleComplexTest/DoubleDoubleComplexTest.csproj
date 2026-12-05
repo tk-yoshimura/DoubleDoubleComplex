@@ -36,7 +36,7 @@
 
   <ItemGroup>
     <Reference Include="ComplexBessel">
-      <HintPath>..\..\ComplexBessel\ComplexBessel\bin\Release\net8.0\ComplexBessel.dll</HintPath>
+      <HintPath>..\..\ComplexBessel\ComplexBessel\bin\Release\net10.0\ComplexBessel.dll</HintPath>
     </Reference>
   </ItemGroup>
 
