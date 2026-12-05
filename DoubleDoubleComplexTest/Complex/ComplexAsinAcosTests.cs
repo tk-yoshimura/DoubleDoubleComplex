@@ -9,6 +9,26 @@ namespace DoubleDoubleComplexTests {
     [TestClass()]
     public class ComplexAsinAcosTests {
         [TestMethod()]
+        public void InverseCircularFunctionsOnRealAxisTest() {
+            ddouble piOverSix = ddouble.Pi / 6d;
+
+            ComplexAssert.AreEqual((piOverSix, 0), Complex.Asin((0.5, 0)), 1e-28);
+            ComplexAssert.AreEqual((2d * piOverSix, 0), Complex.Acos((0.5, 0)), 1e-28);
+            ComplexAssert.AreEqual((ddouble.Ldexp(ddouble.Pi, -2), 0), Complex.Atan((1, 0)), 1e-28);
+            Assert.IsTrue(Complex.IsNaN(Complex.Acos((1, double.NaN))));
+        }
+
+        [TestMethod()]
+        public void AsinOfLargeRealArgumentTest() {
+            ddouble large = ddouble.Ldexp(1d, 600);
+            ddouble halfPi = ddouble.Ldexp(ddouble.Pi, -1);
+            ddouble imaginary = 601d * ddouble.Ln2;
+
+            ComplexAssert.AreEqual((halfPi, imaginary), Complex.Asin((large, 0)), 1e-28);
+            ComplexAssert.AreEqual((0, -imaginary), Complex.Acos((large, 0)), 1e-28);
+        }
+
+        [TestMethod()]
         public void AsinAcosNearBranchPointTest() {
             ddouble small = ddouble.Ldexp(1d, -300);
             ddouble expected = ddouble.Sqrt(small);

@@ -9,6 +9,26 @@ namespace DoubleDoubleComplexTests {
     [TestClass()]
     public class ComplexLogTests {
         [TestMethod()]
+        public void NonRealLogarithmBasesTest() {
+            ddouble halfPi = ddouble.Ldexp(ddouble.Pi, -1);
+
+            ComplexAssert.AreEqual((0, halfPi / ddouble.Ln2), Complex.Log2(Complex.ImaginaryOne), 1e-27);
+            ComplexAssert.AreEqual((0, halfPi / ddouble.Log(10d)), Complex.Log10(Complex.ImaginaryOne), 1e-27);
+        }
+
+        [TestMethod()]
+        public void LogAndLog1pSpecialValuesTest() {
+            Complex extreme = (ddouble.MaxValue, 0);
+
+            ComplexAssert.AreEqual(Complex.Log(extreme), Complex.Log1p(extreme), 1e-27);
+            Assert.IsTrue(ddouble.IsPositiveInfinity(Complex.Log((double.PositiveInfinity, 1)).R));
+            Assert.IsTrue(ddouble.IsPositiveInfinity(Complex.Log((double.NaN, double.PositiveInfinity)).R));
+            Assert.IsTrue(ddouble.IsPositiveInfinity(Complex.Log1p((double.PositiveInfinity, 0)).R));
+            Assert.IsTrue(Complex.IsNaN(Complex.Log((double.NaN, 1))));
+            Assert.IsTrue(Complex.IsNaN(Complex.Log((1, double.NaN))));
+        }
+
+        [TestMethod()]
         public void LogWithOverflowingNormTest() {
             Complex value = Complex.Ldexp((3, 3), 1022);
             ddouble real = ddouble.Ldexp(ddouble.Log(18d), -1) + 1022d * ddouble.Ln2;

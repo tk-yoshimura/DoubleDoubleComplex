@@ -48,6 +48,23 @@ namespace DoubleDoubleComplexTests {
         }
 
         [TestMethod()]
+        public void NormalOfZeroAndInfinityTest() {
+            Complex unbounded = (double.PositiveInfinity, 0);
+
+            Assert.IsTrue(Complex.IsNaN(Complex.Zero.Normal));
+            Assert.IsTrue(Complex.IsNaN(unbounded.Normal));
+        }
+
+        [TestMethod()]
+        public void ObjectEqualityTest() {
+            Complex zero = (0, 0);
+
+            Assert.IsTrue(zero.Equals((object)Complex.Zero));
+            Assert.IsFalse(zero.Equals((object)null));
+            Assert.IsFalse(zero.Equals((object)"0"));
+        }
+
+        [TestMethod()]
         public void NormalWithExtremeNormTest() {
             Complex large = Complex.Ldexp((3, 3), 1022);
             Complex small = (double.Epsilon, double.Epsilon);

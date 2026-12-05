@@ -7,6 +7,30 @@ namespace DoubleDoubleComplexTests {
     [TestClass()]
     public class QuaternionParseTests {
         [TestMethod()]
+        [DataRow("1j+2j")]
+        [DataRow("1k+2k")]
+        [DataRow("1+2i+3")]
+        [DataRow("1j+2i+3j")]
+        [DataRow("1k+2i+3k")]
+        [DataRow("1+2i+3j+4")]
+        [DataRow("1+2i+3j+4i")]
+        [DataRow("1+2i+3j+4j")]
+        [DataRow("1+2i+3k+4k")]
+        public void RejectsDuplicateComponentsTest(string text) {
+            Assert.ThrowsExactly<FormatException>(() => Quaternion.Parse(text));
+            Assert.IsFalse(Quaternion.TryParse(text, null, out Quaternion result));
+            Assert.AreEqual(Quaternion.Zero, result);
+        }
+
+        [TestMethod()]
+        [DataRow("2i+3j+4k+1")]
+        [DataRow("1+2i+4k+3j")]
+        public void AcceptsReorderedComponentsTest(string text) {
+            Assert.IsTrue(Quaternion.TryParse(text, null, out Quaternion result));
+            Assert.AreEqual((1, 2, 3, 4), result);
+        }
+
+        [TestMethod()]
         public void NormalTest() {
             foreach ((ddouble v, string s) r in new[] {
                 (0, ""), (1, "1"), (-1, "-1"), (+1, "+1"),

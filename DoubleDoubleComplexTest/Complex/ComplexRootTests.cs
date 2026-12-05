@@ -7,6 +7,31 @@ namespace DoubleDoubleComplexTests {
 
     [TestClass()]
     public class ComplexRootTests {
+        [TestMethod()]
+        public void SqrtSpecialValuesTest() {
+            Complex positive = Complex.Sqrt((double.PositiveInfinity, -1));
+            Assert.IsTrue(ddouble.IsPositiveInfinity(positive.R));
+            Assert.IsTrue(ddouble.IsMinusZero(positive.I));
+
+            Complex negative = Complex.Sqrt((double.NegativeInfinity, -0d));
+            Assert.IsTrue(ddouble.IsZero(negative.R));
+            Assert.IsTrue(ddouble.IsNegativeInfinity(negative.I));
+
+            Complex imaginary = Complex.Sqrt((double.NaN, double.NegativeInfinity));
+            Assert.IsTrue(ddouble.IsPositiveInfinity(imaginary.R));
+            Assert.IsTrue(ddouble.IsNegativeInfinity(imaginary.I));
+            Assert.IsTrue(Complex.IsNaN(Complex.Sqrt((double.NaN, 1))));
+            Assert.IsTrue(ddouble.IsMinusZero(Complex.Sqrt((0, -0d)).I));
+        }
+
+        [TestMethod()]
+        public void RootNDegreeAndDomainTest() {
+            Assert.IsTrue(Complex.IsNaN(Complex.RootN((3, 4), 0)));
+            Assert.IsTrue(Complex.IsNaN(Complex.RootN((double.PositiveInfinity, 1), 3)));
+            ComplexAssert.AreEqual((3, 4), Complex.RootN((3, 4), 1), 1e-29);
+            ComplexAssert.AreEqual((2, 1), Complex.RootN((3, 4), 2), 1e-29);
+        }
+
 
         [TestMethod()]
         public void SqrtTest() {

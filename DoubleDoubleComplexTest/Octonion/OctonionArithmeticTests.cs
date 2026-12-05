@@ -116,6 +116,25 @@ namespace DoubleDoubleComplexTests {
         }
 
         [TestMethod()]
+        public void DivMixedTypesWithRealOrUnitDivisorTest() {
+            Complex c = (2, 4), real = (2, 0);
+            Quaternion q = (2, 4, 6, 8), realQuaternion = (2, 0, 0, 0);
+            Octonion o = (2, 4, 6, 8, 10, 12, 14, 16), realOctonion = (2, 0, 0, 0, 0, 0, 0, 0);
+            Octonion imaginaryOne = (0, 1, 0, 0, 0, 0, 0, 0);
+
+            Assert.AreEqual((1, 2, 3, 4, 5, 6, 7, 8), o / real);
+            Assert.AreEqual((1, 2, 3, 4, 5, 6, 7, 8), o / realQuaternion);
+            Assert.AreEqual((1, 2, 0, 0, 0, 0, 0, 0), c / realOctonion);
+            Assert.AreEqual((1, 2, 3, 4, 0, 0, 0, 0), q / realOctonion);
+            Assert.AreEqual((4, -2, -8, 6, -12, 10, 16, -14), o / Complex.ImaginaryOne);
+            Assert.AreEqual((4, -2, -8, 6, -12, 10, 16, -14), o / Quaternion.IOne);
+            Assert.AreEqual((4, -2, 0, 0, 0, 0, 0, 0), c / imaginaryOne);
+            Assert.AreEqual((4, -2, -8, 6, 0, 0, 0, 0), q / imaginaryOne);
+            Assert.AreEqual((0, -2, 0, 0, 0, 0, 0, 0), 2d / imaginaryOne);
+            Assert.AreEqual((0, -2, 0, 0, 0, 0, 0, 0), (ddouble)2d / imaginaryOne);
+        }
+
+        [TestMethod()]
         public void DivPreservesSmallComponentBesideLargeOneTest() {
             double large = double.ScaleB(1d, 1023);
             Octonion a = (large, 0, 0, 0, 0, 0, 0, double.Epsilon), b = (0, 0, 0, 0, 0, 0, 0, 1);

@@ -249,6 +249,28 @@ namespace DoubleDoubleComplexTests {
         }
 
         [TestMethod()]
+        public void DivisionSpecialOperandsTest() {
+            Complex divisor = (2, 1);
+            Complex unbounded = (0, double.PositiveInfinity);
+
+            Assert.AreEqual(Complex.Zero, Complex.Zero / divisor);
+            Assert.IsTrue(Complex.IsNaN(Complex.NaN / divisor));
+            Assert.IsTrue(Complex.IsNaN(Complex.One / Complex.Zero));
+            Assert.IsTrue(Complex.IsNaN(Complex.One / unbounded));
+        }
+
+        [TestMethod()]
+        public void PolarWithInfiniteMagnitudeTest() {
+            Complex positive = Complex.FromPolar(ddouble.PositiveInfinity, 0d);
+            Complex negative = Complex.FromPolarPi(ddouble.NegativeInfinity, 0.5d);
+
+            Assert.IsTrue(ddouble.IsPositiveInfinity(positive.R));
+            Assert.IsTrue(ddouble.IsPlusZero(positive.I));
+            Assert.IsTrue(ddouble.IsZero(negative.R));
+            Assert.IsTrue(ddouble.IsNegativeInfinity(negative.I));
+        }
+
+        [TestMethod()]
         public void FromPhaseTest() {
             foreach (double theta in new[] { 0.25, 0.5, 0.75 }) {
 

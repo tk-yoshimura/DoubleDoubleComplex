@@ -6,6 +6,13 @@ namespace DoubleDoubleComplexTests {
     [TestClass()]
     public class ComplexArsinhArcoshTests {
         [TestMethod()]
+        public void AtanhSpecialArgumentsTest() {
+            Assert.IsTrue(Complex.IsNaN(Complex.Atanh((double.NaN, 1))));
+            Assert.IsTrue(ddouble.IsPositiveInfinity(Complex.Atanh((1, 0)).R));
+            Assert.IsTrue(ddouble.IsNegativeInfinity(Complex.Atanh((-1, 0)).R));
+        }
+
+        [TestMethod()]
         public void AtanhRetainsSmallRealPartTest() {
             ddouble large = ddouble.Ldexp(1d, 700);
             Complex value = Complex.Atanh((large, 0));

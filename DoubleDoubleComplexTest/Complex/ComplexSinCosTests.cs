@@ -14,6 +14,7 @@ namespace DoubleDoubleComplexTests {
             ddouble component = ddouble.Exp(710.75d - 1.5d * ddouble.Ln2);
 
             ComplexAssert.AreEqual((1, 1), Complex.Sin(value) / component, 1e-27);
+            ComplexAssert.AreEqual((1, -1), Complex.Sin(value.Conj) / component, 1e-27);
             ComplexAssert.AreEqual((1, -1), Complex.Cos(value) / component, 1e-27);
         }
 

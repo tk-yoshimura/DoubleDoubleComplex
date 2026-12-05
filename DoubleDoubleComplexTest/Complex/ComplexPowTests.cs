@@ -8,6 +8,39 @@ namespace DoubleDoubleComplexTests {
     [TestClass()]
     public class ComplexPowTests {
         [TestMethod()]
+        public void PowWithRealAndZeroOperandsTest() {
+            ComplexAssert.AreEqual((2, 0), Complex.Pow((4, 0), (ddouble)0.5d), 1e-28);
+            ComplexAssert.AreEqual((0, 2), Complex.Pow((-4, 0), (ddouble)0.5d), 1e-28);
+            ComplexAssert.AreEqual(Complex.Sqrt((1, 1)), Complex.Pow((1, 1), (ddouble)0.5d), 1e-28);
+            ComplexAssert.AreEqual((0.125, 0), Complex.Pow((2, 0), -3L), 1e-28);
+            ComplexAssert.AreEqual((3, -4), Complex.Pow((3, -4), 1L), 1e-28);
+            ComplexAssert.AreEqual(Complex.One, Complex.Pow((3, -4), 0L), 1e-28);
+            Assert.AreEqual(Complex.One, Complex.Pow((3, -4), Complex.Zero));
+            ComplexAssert.AreEqual(Complex.Zero, Complex.Pow(Complex.Zero, (Complex)(1, 1)), 1e-28);
+            Assert.IsTrue(Complex.IsNaN(Complex.Pow(Complex.NaN, 2L)));
+            Assert.IsTrue(Complex.IsNaN(Complex.Pow((1, 1), ddouble.PositiveInfinity)));
+        }
+
+        [TestMethod()]
+        public void PowRecoversSubnormalReciprocalTest() {
+            ddouble value = ddouble.Ldexp(1d, 530);
+            ddouble expected = ddouble.Ldexp(1d, -1060);
+
+            Assert.AreEqual((expected, 0), Complex.Pow((value, 0), -2L));
+            Assert.AreEqual(Complex.Zero, Complex.Pow((2, 0), long.MinValue));
+        }
+
+        [TestMethod()]
+        public void IntegerPowWithOverflowingIntermediateProductTest() {
+            Complex value = Complex.Ldexp(Complex.FromPolar(ddouble.Sqrt(1.25d), ddouble.Ldexp(ddouble.Pi, -3)), 512);
+            Complex actual = Complex.Pow(value, 2L);
+            ddouble component = 1.25d * ddouble.Sqrt2;
+
+            Assert.IsTrue(Complex.IsFinite(actual));
+            ComplexAssert.AreEqual((component, component), Complex.Ldexp(actual, -1023), 1e-27);
+        }
+
+        [TestMethod()]
         public void PowCombinesMagnitudeFactorsBeforeExponentiationTest() {
             Complex exponent = (2000, 2000d * ddouble.Ln2 / ddouble.Ldexp(ddouble.Pi, -1));
             Complex value = Complex.Pow((0, 2), exponent);

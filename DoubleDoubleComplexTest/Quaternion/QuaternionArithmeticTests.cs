@@ -280,6 +280,19 @@ namespace DoubleDoubleComplexTests {
         }
 
         [TestMethod()]
+        public void DivMixedTypesWithRealOrUnitDivisorTest() {
+            Complex c = (2, 4), real = (2, 0);
+            Quaternion q = (2, 4, 6, 8), realQuaternion = (2, 0, 0, 0);
+
+            Assert.AreEqual((1, 2, 3, 4), q / real);
+            Assert.AreEqual((1, 2, 0, 0), c / realQuaternion);
+            Assert.AreEqual((4, -2, -8, 6), q / Complex.ImaginaryOne);
+            Assert.AreEqual((4, -2, 0, 0), c / Quaternion.IOne);
+            Assert.AreEqual((0, -2, 0, 0), 2d / Quaternion.IOne);
+            Assert.AreEqual((0, -2, 0, 0), (ddouble)2d / Quaternion.IOne);
+        }
+
+        [TestMethod()]
         public void DivPreservesSmallComponentBesideLargeOneTest() {
             double large = double.ScaleB(1d, 1023);
             Quaternion a = (large, 0, 0, double.Epsilon), b = (0, 0, 0, 1);

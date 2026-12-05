@@ -65,6 +65,25 @@ namespace DoubleDoubleComplexTests {
         }
 
         [TestMethod()]
+        [DataRow(0)]
+        [DataRow(1)]
+        [DataRow(2)]
+        [DataRow(3)]
+        public void NormWithInfiniteComponentTest(int component) {
+            ddouble[] parts = [0, 0, 0, 0];
+            parts[component] = ddouble.NegativeInfinity;
+            Quaternion value = new(parts[0], parts[1], parts[2], parts[3]);
+
+            Assert.IsTrue(ddouble.IsPositiveInfinity(value.Norm));
+            Assert.IsTrue(Quaternion.IsNaN(value.Normal));
+        }
+
+        [TestMethod()]
+        public void NormalOfZeroTest() {
+            Assert.IsTrue(Quaternion.IsNaN(Quaternion.Zero.Normal));
+        }
+
+        [TestMethod()]
         public void NormalWithExtremeNormTest() {
             Quaternion large = Quaternion.Ldexp((3, 0, 0, 3), 1022);
             Quaternion small = (double.Epsilon, 0, 0, double.Epsilon);
