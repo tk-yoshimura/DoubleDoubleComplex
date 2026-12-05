@@ -8,6 +8,30 @@ namespace DoubleDoubleComplexTests {
 
     [TestClass()]
     public class ComplexLogTests {
+        [TestMethod()]
+        public void LogWithOverflowingNormTest() {
+            Complex value = Complex.Ldexp((3, 3), 1022);
+            ddouble real = ddouble.Ldexp(ddouble.Log(18d), -1) + 1022d * ddouble.Ln2;
+
+            Assert.IsTrue(ddouble.IsPositiveInfinity(value.Norm));
+            ComplexAssert.AreEqual((real, ddouble.Ldexp(ddouble.Pi, -2)), Complex.Log(value), 1e-27);
+        }
+
+        [TestMethod()]
+        public void LogPreservesSmallRealPartTest() {
+            ddouble small = ddouble.Ldexp(1d, -130);
+            ddouble actual = Complex.Log((1, small)).R;
+
+            Assert.IsTrue(ddouble.Abs(ddouble.Ldexp(actual, 261) - 1d) < 1e-29);
+        }
+
+        [TestMethod()]
+        public void Log1pPreservesSmallArgumentTest() {
+            ddouble small = ddouble.Ldexp(1d, -600);
+
+            ComplexAssert.AreEqual((1, -1), Complex.Log1p((small, -small)) / small, 1e-29);
+        }
+
 
         [TestMethod()]
         public void LogTest() {

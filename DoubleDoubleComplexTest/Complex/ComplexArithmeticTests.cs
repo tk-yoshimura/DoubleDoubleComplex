@@ -207,6 +207,39 @@ namespace DoubleDoubleComplexTests {
 
 
         [TestMethod()]
+        public void DivAvoidsIntermediateOverflowTest() {
+            double large = double.ScaleB(1d, 1023);
+            ddouble thirds = 2d / (ddouble)3d;
+            Complex b = (0.75, 0.75);
+            Complex expected = (thirds, -thirds);
+
+            ComplexAssert.AreEqual(expected, (large / b) / large, 1e-29);
+            ComplexAssert.AreEqual(expected, ((ddouble)large / b) / large, 1e-29);
+            Complex a = (large, large);
+            ComplexAssert.AreEqual(Complex.One, (a / (Complex)(1, 1)) / large, 1e-29);
+        }
+
+        [TestMethod()]
+        public void DivPreservesSmallComponentBesideLargeOneTest() {
+            double large = double.ScaleB(1d, 1023);
+            Complex a = (large, double.Epsilon), b = (0, 1);
+
+            Assert.AreEqual((double.Epsilon, -large), a / b);
+        }
+
+        [TestMethod()]
+        public void DivPreservesSubnormalComponentsTest() {
+            double epsilon = double.Epsilon;
+            Complex b = (1.5, 0.5);
+            Complex a = (double.Epsilon, 0);
+            Complex expected = (1, 0);
+
+            Assert.AreEqual(a, epsilon / b);
+            Assert.AreEqual(a, (ddouble)epsilon / b);
+            Assert.AreEqual(expected, a / (ddouble)epsilon);
+        }
+
+        [TestMethod()]
         public void InverseTest() {
             foreach (Complex z in new[] { (1, 2), (2, 5), (6, -3), (7, -4), (3, -9), (7, 1), (-3, -4), (-1, -9), (-2, 1), (1e-200, 2e-200), (1e200, 2e200) }) {
                 Complex c = Complex.Inverse(z);

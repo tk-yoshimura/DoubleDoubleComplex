@@ -65,6 +65,16 @@ namespace DoubleDoubleComplexTests {
         }
 
         [TestMethod()]
+        public void NormalWithExtremeNormTest() {
+            Quaternion large = Quaternion.Ldexp((3, 0, 0, 3), 1022);
+            Quaternion small = (double.Epsilon, 0, 0, double.Epsilon);
+
+            Assert.IsTrue(ddouble.IsPositiveInfinity(large.Norm));
+            Assert.IsTrue(ddouble.Abs(large.Normal.Norm - 1d) < 1e-29);
+            Assert.IsTrue(ddouble.Abs(small.Normal.Norm - 1d) < 1e-29);
+        }
+
+        [TestMethod()]
         public void LdexpTest() {
             Quaternion c1 = new(2, 6, 3, 1);
 

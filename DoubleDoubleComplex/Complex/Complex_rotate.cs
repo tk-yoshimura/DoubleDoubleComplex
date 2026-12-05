@@ -11,9 +11,9 @@ namespace DoubleDoubleComplex {
             => (ddouble.CosPi(phase), ddouble.SinPi(phase));
 
         public static Complex FromPolar(ddouble magnitude, ddouble phase)
-            => (magnitude * ddouble.Cos(phase), magnitude * ddouble.Sin(phase));
+            => ScalePolar(magnitude, FromPhase(phase));
 
         public static Complex FromPolarPi(ddouble magnitude, ddouble phase)
-            => (magnitude * ddouble.CosPi(phase), magnitude * ddouble.SinPi(phase));
+            => ScalePolar(magnitude, FromPhasePi(phase));
     }
 }

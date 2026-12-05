@@ -8,6 +8,15 @@ namespace DoubleDoubleComplexTests {
 
     [TestClass()]
     public class ComplexAsinAcosTests {
+        [TestMethod()]
+        public void AsinAcosNearBranchPointTest() {
+            ddouble small = ddouble.Ldexp(1d, -300);
+            ddouble expected = ddouble.Sqrt(small);
+
+            Assert.IsTrue(ddouble.Abs(Complex.Asin((1, small)).I / expected - 1d) < 1e-29);
+            ComplexAssert.AreEqual((1, -1), Complex.Acos((1, small)) / expected, 1e-29);
+        }
+
 
         [TestMethod()]
         public void AsinTest() {

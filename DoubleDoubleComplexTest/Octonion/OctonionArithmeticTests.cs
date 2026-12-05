@@ -103,6 +103,54 @@ namespace DoubleDoubleComplexTests {
 
 
         [TestMethod()]
+        public void DivAvoidsIntermediateOverflowTest() {
+            double large = double.ScaleB(1d, 1023);
+            ddouble thirds = 2d / (ddouble)3d;
+            Octonion b = (0.75, 0, 0, 0, 0, 0, 0, 0.75);
+            Octonion expected = (thirds, 0, 0, 0, 0, 0, 0, -thirds);
+
+            OctonionAssert.AreEqual(expected, (large / b) / large, 1e-29);
+            OctonionAssert.AreEqual(expected, ((ddouble)large / b) / large, 1e-29);
+            Octonion a = (large, 0, 0, 0, 0, 0, 0, 0);
+            OctonionAssert.AreEqual(expected, (a / b) / large, 1e-29);
+        }
+
+        [TestMethod()]
+        public void DivPreservesSmallComponentBesideLargeOneTest() {
+            double large = double.ScaleB(1d, 1023);
+            Octonion a = (large, 0, 0, 0, 0, 0, 0, double.Epsilon), b = (0, 0, 0, 0, 0, 0, 0, 1);
+
+            Assert.AreEqual((double.Epsilon, 0, 0, 0, 0, 0, 0, -large), a / b);
+        }
+
+        [TestMethod()]
+        public void DivPreservesSubnormalComponentsTest() {
+            double epsilon = double.Epsilon;
+            Octonion b = (1.5, 0, 0, 0, 0, 0, 0, 0.5);
+            Octonion a = (double.Epsilon, 0, 0, 0, 0, 0, 0, 0);
+            Octonion expected = (1, 0, 0, 0, 0, 0, 0, 0);
+
+            Assert.AreEqual(a, epsilon / b);
+            Assert.AreEqual(a, (ddouble)epsilon / b);
+            Assert.AreEqual(expected, a / (ddouble)epsilon);
+        }
+
+        [TestMethod()]
+        public void DivMixedTypesAvoidsOverflowTest() {
+            double large = double.ScaleB(1d, 1023);
+            Complex complex = (large, 0), complexDivisor = (0.75, 0.75);
+            Quaternion quaternion = (large, 0, 0, 0), quaternionDivisor = (0.75, 0.75, 0, 0);
+            Octonion octonion = (large, 0, 0, 0, 0, 0, 0, 0), octonionDivisor = (0.75, 0.75, 0, 0, 0, 0, 0, 0);
+            ddouble thirds = 2d / (ddouble)3d;
+            Octonion expected = (thirds, -thirds, 0, 0, 0, 0, 0, 0);
+
+            OctonionAssert.AreEqual(expected, (octonion / complexDivisor) / large, 1e-29);
+            OctonionAssert.AreEqual(expected, (complex / octonionDivisor) / large, 1e-29);
+            OctonionAssert.AreEqual(expected, (octonion / quaternionDivisor) / large, 1e-29);
+            OctonionAssert.AreEqual(expected, (quaternion / octonionDivisor) / large, 1e-29);
+        }
+
+        [TestMethod()]
         public void InverseTest() {
             Octonion o1 = (2, 3, 5, 7, 11, 13, 17, 19);
             Octonion o2 = (1, 4, 9, 16, 25, 36, 49, 64);

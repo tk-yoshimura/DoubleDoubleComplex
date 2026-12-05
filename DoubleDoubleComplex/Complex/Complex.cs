@@ -41,7 +41,12 @@ namespace DoubleDoubleComplex {
         public static Complex Conjugate(Complex c) => new(c.R, -c.I);
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public Complex Normal => this / Norm;
+        public Complex Normal {
+            get {
+                Complex z = IsFinite(this) && !IsZero(this) ? Ldexp(this, -ILogB(this)) : this;
+                return z / z.Norm;
+            }
+        }
 
         public Complex(ddouble r, ddouble i) {
             this.R = r;

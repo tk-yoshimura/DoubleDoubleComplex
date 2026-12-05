@@ -57,7 +57,12 @@ namespace DoubleDoubleComplex {
         public static Quaternion Conjugate(Quaternion q) => new(q.R, -q.I, -q.J, -q.K);
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public Quaternion Normal => this / Norm;
+        public Quaternion Normal {
+            get {
+                Quaternion q = IsFinite(this) && !IsZero(this) ? Ldexp(this, -ILogB(this)) : this;
+                return q / q.Norm;
+            }
+        }
 
         public static Quaternion VectorPart(Quaternion q) {
             return new Quaternion(ddouble.Zero, q.I, q.J, q.K);

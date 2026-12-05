@@ -1,4 +1,5 @@
-﻿using DoubleDoubleComplex;
+﻿using DoubleDouble;
+using DoubleDoubleComplex;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace DoubleDoubleComplexTests {
@@ -6,6 +7,16 @@ namespace DoubleDoubleComplexTests {
 
     [TestClass()]
     public class ComplexExpTests {
+        [TestMethod()]
+        public void ExpWithOverflowingMagnitudeTest() {
+            Complex value = Complex.Exp((710, ddouble.Ldexp(ddouble.Pi, -2)));
+            ddouble component = ddouble.Exp(710d - ddouble.Ldexp(ddouble.Ln2, -1));
+
+            Assert.IsTrue(Complex.IsFinite(value));
+            ComplexAssert.AreEqual((1, 1), value / component, 1e-27);
+            Assert.IsTrue(ddouble.IsZero(Complex.Exp((1000, 0)).I));
+        }
+
 
         [TestMethod()]
         public void ExpTest() {

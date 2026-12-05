@@ -83,45 +83,69 @@ namespace DoubleDoubleComplex {
         }
 
         public static Complex operator /(Complex a, Complex b) {
-            if (IsFinite(b) && !IsZero(b)) {
-                int exp = ILogB(b);
-                (a, b) = (Ldexp(a, -exp), Ldexp(b, -exp));
+            if (IsRealDivisor(b)) {
+                return a / b.R;
+            }
+
+            (int dividendShift, int divisorShift) = DivisionScaling.ScaleShifts(Complex.ILogB(a), Complex.ILogB(b));
+            if (divisorShift != 0) {
+                b = Complex.Ldexp(b, divisorShift);
             }
 
             ddouble s = 1d / b.SquareNorm;
+            Complex quotient = Divide(divisorShift);
+            if (dividendShift != divisorShift && !IsFinite(quotient)) {
+                // Retry with extra headroom only when the joint scaling could not keep the quotient finite.
+                quotient = Ldexp(Divide(dividendShift), divisorShift - dividendShift);
+            }
 
-            return new((a.R * b.R + a.I * b.I) * s, (a.I * b.R - a.R * b.I) * s);
+            return quotient;
+
+            Complex Divide(int shift) {
+                Complex numerator = shift == 0 ? a : Complex.Ldexp(a, shift);
+
+                return new((numerator.R * b.R + numerator.I * b.I) * s, (numerator.I * b.R - numerator.R * b.I) * s);
+            }
         }
 
         public static Complex operator /(ddouble a, Complex b) {
-            if (IsFinite(b) && !IsZero(b)) {
-                int exp = ILogB(b);
-                (a, b) = (ddouble.Ldexp(a, -exp), Ldexp(b, -exp));
+            (int dividendShift, int divisorShift) = DivisionScaling.ScaleShifts(ddouble.ILogB(a), Complex.ILogB(b), scalarDividend: true);
+            if (dividendShift != 0 || divisorShift != 0) {
+                (a, b) = (ddouble.Ldexp(a, dividendShift), Complex.Ldexp(b, divisorShift));
             }
 
             ddouble s = a / b.SquareNorm;
 
-            return new(b.R * s, -b.I * s);
+            Complex quotient = new(b.R * s, -b.I * s);
+
+            int resultShift = divisorShift - dividendShift;
+            return resultShift == 0 ? quotient : Ldexp(quotient, resultShift);
         }
 
         public static Complex operator /(double a, Complex b) {
-            if (IsFinite(b) && !IsZero(b)) {
-                int exp = ILogB(b);
-                (a, b) = (double.ScaleB(a, -exp), Ldexp(b, -exp));
+            (int dividendShift, int divisorShift) = DivisionScaling.ScaleShifts(double.ILogB(a), Complex.ILogB(b), scalarDividend: true);
+            if (dividendShift != 0 || divisorShift != 0) {
+                (a, b) = (double.ScaleB(a, dividendShift), Complex.Ldexp(b, divisorShift));
             }
 
             ddouble s = a / b.SquareNorm;
 
-            return new(b.R * s, -b.I * s);
+            Complex quotient = new(b.R * s, -b.I * s);
+
+            int resultShift = divisorShift - dividendShift;
+            return resultShift == 0 ? quotient : Ldexp(quotient, resultShift);
         }
 
         public static Complex operator /(Complex a, ddouble b) {
-            return a * (1d / b);
+            return (a.R / b, a.I / b);
         }
 
         public static Complex operator /(Complex a, double b) {
             return (a.R / b, a.I / b);
         }
+
+        internal static bool IsRealDivisor(Complex z) =>
+            ddouble.IsFinite(z.R) && !ddouble.IsZero(z.R) && ddouble.IsZero(z.I);
 
         public static Complex Inverse(Complex z) {
             int exp = 0;

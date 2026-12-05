@@ -56,7 +56,12 @@ namespace DoubleDoubleComplex {
         public static Octonion Conjugate(Octonion q) => new(q.R, -q.I, -q.J, -q.K, -q.W, -q.X, -q.Y, -q.Z);
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public Octonion Normal => this / Norm;
+        public Octonion Normal {
+            get {
+                Octonion o = IsFinite(this) && !IsZero(this) ? Ldexp(this, -ILogB(this)) : this;
+                return o / o.Norm;
+            }
+        }
 
         public Octonion(ddouble r, ddouble i, ddouble j, ddouble k, ddouble w, ddouble x, ddouble y, ddouble z) {
             this.R = r;

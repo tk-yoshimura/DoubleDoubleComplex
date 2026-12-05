@@ -4,102 +4,70 @@ namespace DoubleDoubleComplex {
 
     public partial class Complex {
 
-        public static Complex Sin(Complex z) {
-            return new Complex(
-                ddouble.Sin(z.R) * ddouble.Cosh(z.I),
-                ddouble.Cos(z.R) * ddouble.Sinh(z.I)
-            );
-        }
+        public static Complex Sin(Complex z) =>
+            (HyperbolicComponent(ddouble.Sin(z.R), z.I, odd: false), HyperbolicComponent(ddouble.Cos(z.R), z.I, odd: true));
 
         public static Complex SinPi(Complex z) {
-            ddouble i_pi = z.I * ddouble.Pi;
-
-            return new Complex(
-                ddouble.SinPi(z.R) * ddouble.Cosh(i_pi),
-                ddouble.CosPi(z.R) * ddouble.Sinh(i_pi)
-            );
+            ddouble y = z.I * ddouble.Pi;
+            return (HyperbolicComponent(ddouble.SinPi(z.R), y, odd: false), HyperbolicComponent(ddouble.CosPi(z.R), y, odd: true));
         }
 
-        public static Complex Cos(Complex z) {
-            return new Complex(
-                ddouble.Cos(z.R) * ddouble.Cosh(z.I),
-                -ddouble.Sin(z.R) * ddouble.Sinh(z.I)
-            );
-        }
+        public static Complex Cos(Complex z) =>
+            (HyperbolicComponent(ddouble.Cos(z.R), z.I, odd: false), HyperbolicComponent(-ddouble.Sin(z.R), z.I, odd: true));
 
         public static Complex CosPi(Complex z) {
-            ddouble i_pi = z.I * ddouble.Pi;
-
-            return new Complex(
-                ddouble.CosPi(z.R) * ddouble.Cosh(i_pi),
-                -ddouble.SinPi(z.R) * ddouble.Sinh(i_pi)
-            );
+            ddouble y = z.I * ddouble.Pi;
+            return (HyperbolicComponent(ddouble.CosPi(z.R), y, odd: false), HyperbolicComponent(-ddouble.SinPi(z.R), y, odd: true));
         }
 
         public static Complex Tan(Complex z) {
-            ddouble u = ddouble.Exp(-ddouble.Abs(ddouble.Ldexp(z.I, 1)));
-
-            if (u == 1.0) {
-                return ddouble.Tan(z.R);
+            if (ddouble.IsZero(z.I)) {
+                return (ddouble.Tan(z.R), z.I);
+            }
+            if (ddouble.Abs(z.R) <= 0.25d) {
+                return TanCore(ddouble.Sin(z.R), ddouble.Cos(z.R), z.I);
             }
 
-            ddouble n = 1d + u * (ddouble.Ldexp(ddouble.Cos(ddouble.Ldexp(z.R, 1)), 1) + u);
-
-            if (ddouble.Abs(n) > 0.00390625) {
-                ddouble r = ddouble.Ldexp(u * ddouble.Sin(ddouble.Ldexp(z.R, 1)) / n, 1);
-                ddouble i = (u + 1d) * (u - 1d) / n;
-                Complex c = ddouble.IsPositive(z.I) ? (r, -i) : (r, i);
-
-                return c;
-            }
-            else {
-                ddouble x = z.R * ddouble.RcpPi - 0.5d;
-                x = (x - ddouble.Round(x)) * ddouble.Pi;
-
-                Complex w = (x, z.I), w2 = w * w;
-
-                Complex c = -1856156927625d /
-                    (w * (1856156927625d + w2 * (618718975875d
-                    + w2 * (247487590350d + w2 * (100173548475d
-                    + w2 * (40593202650d + w2 * (16451556030d
-                    + w2 * (6667553340d + w2 * (2702257083d
-                    + w2 * (1095183522d + w2 * 443861162d))))))))));
-
-                return c;
-            }
+            return TanPiCore(z.R * ddouble.RcpPi, z.I);
         }
 
-        public static Complex TanPi(Complex z) {
-            ddouble u = ddouble.Exp(-ddouble.Abs(ddouble.Ldexp(z.I * ddouble.Pi, 1)));
+        public static Complex TanPi(Complex z) => ddouble.IsZero(z.I)
+            ? (ddouble.TanPi(z.R), z.I)
+            : TanPiCore(z.R, z.I * ddouble.Pi);
 
-            if (u == 1.0) {
-                return ddouble.TanPi(z.R);
+        private static ddouble HyperbolicComponent(ddouble direction, ddouble z, bool odd) {
+            ddouble magnitude = odd ? ddouble.Sinh(z) : ddouble.Cosh(z);
+            if (!ddouble.IsInfinity(magnitude) || !ddouble.IsFinite(z)) {
+                return ScaleComponent(magnitude, direction);
             }
 
-            ddouble n = 1d + u * (ddouble.Ldexp(ddouble.CosPi(ddouble.Ldexp(z.R, 1)), 1) + u);
+            ddouble component = ddouble.Exp(ddouble.Abs(z) - ddouble.Ln2 + ddouble.Log(ddouble.Abs(direction)));
+            ddouble sign = ddouble.IsNegative(magnitude) ? -direction : direction;
+            return ddouble.CopySign(component, sign);
+        }
 
-            if (ddouble.Abs(n) > 0.00390625) {
-                ddouble r = ddouble.Ldexp(u * ddouble.SinPi(ddouble.Ldexp(z.R, 1)) / n, 1);
-                ddouble i = (u + 1d) * (u - 1d) / n;
-                Complex c = ddouble.IsPositive(z.I) ? (r, -i) : (r, i);
-
-                return c;
+        private static Complex TanPiCore(ddouble phase, ddouble y) {
+            ddouble fraction = phase - ddouble.Round(phase);
+            if (ddouble.Abs(fraction) > 0.25d) {
+                // Reduce around the pole before evaluation so its small cosine is retained.
+                ddouble offset = fraction - ddouble.CopySign(0.5d, fraction);
+                return TanCore(ddouble.CosPi(offset), -ddouble.SinPi(offset), y);
             }
-            else {
-                ddouble x = z.R - 0.5d;
-                x = (x - ddouble.Round(x)) * ddouble.Pi;
 
-                Complex w = (x, z.I * ddouble.Pi), w2 = w * w;
+            return TanCore(ddouble.SinPi(fraction), ddouble.CosPi(fraction), y);
+        }
 
-                Complex c = -1856156927625d /
-                    (w * (1856156927625d + w2 * (618718975875d
-                    + w2 * (247487590350d + w2 * (100173548475d
-                    + w2 * (40593202650d + w2 * (16451556030d
-                    + w2 * (6667553340d + w2 * (2702257083d
-                    + w2 * (1095183522d + w2 * 443861162d))))))))));
+        private static Complex TanCore(ddouble sin, ddouble cos, ddouble y) {
+            ddouble absY = ddouble.Abs(y);
+            ddouble exponential = ddouble.Exp(-absY);
+            ddouble difference = -ddouble.Expm1(-2d * absY);
+            ddouble cosineTerm = 2d * exponential * cos;
 
-                return c;
-            }
+            // Use the square root of the factored denominator to avoid cancellation and underflow near a pole.
+            ddouble denominator = ddouble.Hypot(difference, cosineTerm);
+            ddouble real = ((cosineTerm / denominator) * (2d * exponential * sin)) / denominator;
+            ddouble imaginary = ((difference / denominator) * (1d + exponential * exponential)) / denominator;
+            return (real, ddouble.CopySign(imaginary, y));
         }
     }
 }

@@ -48,6 +48,16 @@ namespace DoubleDoubleComplexTests {
         }
 
         [TestMethod()]
+        public void NormalWithExtremeNormTest() {
+            Complex large = Complex.Ldexp((3, 3), 1022);
+            Complex small = (double.Epsilon, double.Epsilon);
+
+            Assert.IsTrue(ddouble.IsPositiveInfinity(large.Norm));
+            Assert.IsTrue(ddouble.Abs(large.Normal.Norm - 1d) < 1e-29);
+            Assert.IsTrue(ddouble.Abs(small.Normal.Norm - 1d) < 1e-29);
+        }
+
+        [TestMethod()]
         public void LdexpTest() {
             Complex c1 = new(2, 6);
 

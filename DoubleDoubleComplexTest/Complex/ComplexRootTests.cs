@@ -1,4 +1,5 @@
-﻿using DoubleDoubleComplex;
+﻿using DoubleDouble;
+using DoubleDoubleComplex;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace DoubleDoubleComplexTests {
@@ -25,6 +26,31 @@ namespace DoubleDoubleComplexTests {
 
                 ComplexAssert.AreEqual(nc, c, 1e-7);
             }
+        }
+
+        [TestMethod()]
+        public void SqrtPreservesSmallComponentTest() {
+            ddouble tiny = ddouble.Ldexp(1d, -800);
+            Complex above = Complex.Sqrt((-4, tiny)), below = Complex.Sqrt((-4, -tiny));
+
+            ComplexAssert.AreEqual((0.25, 2), (ddouble.Ldexp(above.R, 800), above.I), 1e-29);
+            ComplexAssert.AreEqual((0.25, -2), (ddouble.Ldexp(below.R, 800), below.I), 1e-29);
+            Assert.AreEqual((0, -2), Complex.Sqrt((-4, -0d)));
+        }
+
+        [TestMethod()]
+        public void RootsWithExtremeNormTest() {
+            Complex squareInput = (3, 3);
+            Complex largeSquare = Complex.Ldexp(squareInput, 1022);
+            Complex cubeInput = (1.5, 1.5);
+            Complex largeCube = Complex.Ldexp(cubeInput, 1023);
+            Complex smallCube = (double.Epsilon, double.Epsilon);
+
+            Assert.IsTrue(ddouble.IsPositiveInfinity(largeSquare.Norm));
+            Assert.IsTrue(ddouble.IsPositiveInfinity(largeCube.Norm));
+            ComplexAssert.AreEqual(Complex.Sqrt(squareInput), Complex.Ldexp(Complex.Sqrt(largeSquare), -511), 1e-29);
+            ComplexAssert.AreEqual(Complex.Cbrt(cubeInput), Complex.Ldexp(Complex.Cbrt(largeCube), -341), 1e-27);
+            ComplexAssert.AreEqual(Complex.Cbrt((1, 1)), Complex.Ldexp(Complex.Cbrt(smallCube), 358), 1e-27);
         }
 
         [TestMethod()]

@@ -1,5 +1,5 @@
 namespace DoubleDoubleComplex {
-    internal static class HPDivision {
+    internal static class DivisionScaling {
         public static (int dividend, int divisor) ScaleShifts(int dividendExponent, int divisorExponent, bool scalarDividend = false) {
             if (divisorExponent is int.MinValue or int.MaxValue) {
                 return (0, 0);

@@ -8,6 +8,23 @@ namespace DoubleDoubleComplexTests {
 
     [TestClass()]
     public class ComplexSinCosTests {
+        [TestMethod()]
+        public void SinCosWithOverflowingHyperbolicFactorTest() {
+            Complex value = (ddouble.Ldexp(ddouble.Pi, -2), 710.75);
+            ddouble component = ddouble.Exp(710.75d - 1.5d * ddouble.Ln2);
+
+            ComplexAssert.AreEqual((1, 1), Complex.Sin(value) / component, 1e-27);
+            ComplexAssert.AreEqual((1, -1), Complex.Cos(value) / component, 1e-27);
+        }
+
+        [TestMethod()]
+        public void TanPreservesTinyImaginaryPartTest() {
+            ddouble small = ddouble.Ldexp(1d, -400);
+
+            ComplexAssert.AreEqual((0, 1), Complex.Tan((0, small)) / small, 1e-29);
+            ComplexAssert.AreEqual((0, ddouble.RcpPi), Complex.TanPi((0.5, small)) * small, 1e-29);
+        }
+
 
         [TestMethod()]
         public void SinTest() {

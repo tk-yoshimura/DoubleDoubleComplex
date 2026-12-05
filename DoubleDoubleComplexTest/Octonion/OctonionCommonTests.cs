@@ -90,6 +90,16 @@ namespace DoubleDoubleComplexTests {
         }
 
         [TestMethod()]
+        public void NormalWithExtremeNormTest() {
+            Octonion large = Octonion.Ldexp((3, 0, 0, 0, 0, 0, 0, 3), 1022);
+            Octonion small = (double.Epsilon, 0, 0, 0, 0, 0, 0, double.Epsilon);
+
+            Assert.IsTrue(ddouble.IsPositiveInfinity(large.Norm));
+            Assert.IsTrue(ddouble.Abs(large.Normal.Norm - 1d) < 1e-29);
+            Assert.IsTrue(ddouble.Abs(small.Normal.Norm - 1d) < 1e-29);
+        }
+
+        [TestMethod()]
         public void LdexpTest() {
             Octonion c1 = new(2, 6, 3, 1, -2, -8, -7, 1);
 

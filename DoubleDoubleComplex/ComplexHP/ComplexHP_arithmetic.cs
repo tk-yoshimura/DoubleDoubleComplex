@@ -49,7 +49,7 @@ namespace DoubleDoubleComplex {
                 return a / b.R;
             }
 
-            (int dividendShift, int divisorShift) = HPDivision.ScaleShifts(a.Exponent, exponent);
+            (int dividendShift, int divisorShift) = DivisionScaling.ScaleShifts(a.Exponent, exponent);
             a = Ldexp(a, dividendShift);
             b = Ldexp(b, divisorShift);
             qdouble reciprocal = 1d / b.SquareNorm;
@@ -59,7 +59,7 @@ namespace DoubleDoubleComplex {
 
         public static ComplexHP operator /(ComplexHP a, qdouble b) => new(a.R / b, a.I / b);
         public static ComplexHP operator /(qdouble a, ComplexHP b) {
-            (int dividendShift, int divisorShift) = HPDivision.ScaleShifts(qdouble.ILogB(a), b.Exponent, scalarDividend: true);
+            (int dividendShift, int divisorShift) = DivisionScaling.ScaleShifts(qdouble.ILogB(a), b.Exponent, scalarDividend: true);
             b = Ldexp(b, divisorShift);
             qdouble scale = qdouble.Ldexp(a, dividendShift) / b.SquareNorm;
             return Ldexp(b.ConjugateTimes(scale), divisorShift - dividendShift);
@@ -68,7 +68,7 @@ namespace DoubleDoubleComplex {
         public static ComplexHP operator /(ComplexHP a, ddouble b) => new(a.R / b, a.I / b);
 
         public static ComplexHP operator /(ddouble a, ComplexHP b) {
-            (int dividendShift, int divisorShift) = HPDivision.ScaleShifts(ddouble.ILogB(a), b.Exponent, scalarDividend: true);
+            (int dividendShift, int divisorShift) = DivisionScaling.ScaleShifts(ddouble.ILogB(a), b.Exponent, scalarDividend: true);
             b = Ldexp(b, divisorShift);
             qdouble scale = ddouble.Ldexp(a, dividendShift) / b.SquareNorm;
             return Ldexp(b.ConjugateTimes(scale), divisorShift - dividendShift);
@@ -77,7 +77,7 @@ namespace DoubleDoubleComplex {
         public static ComplexHP operator /(ComplexHP a, double b) => new(a.R / b, a.I / b);
 
         public static ComplexHP operator /(double a, ComplexHP b) {
-            (int dividendShift, int divisorShift) = HPDivision.ScaleShifts(double.ILogB(a), b.Exponent, scalarDividend: true);
+            (int dividendShift, int divisorShift) = DivisionScaling.ScaleShifts(double.ILogB(a), b.Exponent, scalarDividend: true);
             b = Ldexp(b, divisorShift);
             qdouble scale = double.ScaleB(a, dividendShift) / b.SquareNorm;
             return Ldexp(b.ConjugateTimes(scale), divisorShift - dividendShift);

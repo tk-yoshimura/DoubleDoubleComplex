@@ -267,6 +267,51 @@ namespace DoubleDoubleComplexTests {
 
 
         [TestMethod()]
+        public void DivAvoidsIntermediateOverflowTest() {
+            double large = double.ScaleB(1d, 1023);
+            ddouble thirds = 2d / (ddouble)3d;
+            Quaternion b = (0.75, 0, 0, 0.75);
+            Quaternion expected = (thirds, 0, 0, -thirds);
+
+            QuaternionAssert.AreEqual(expected, (large / b) / large, 1e-29);
+            QuaternionAssert.AreEqual(expected, ((ddouble)large / b) / large, 1e-29);
+            Quaternion a = (large, 0, 0, 0);
+            QuaternionAssert.AreEqual(expected, (a / b) / large, 1e-29);
+        }
+
+        [TestMethod()]
+        public void DivPreservesSmallComponentBesideLargeOneTest() {
+            double large = double.ScaleB(1d, 1023);
+            Quaternion a = (large, 0, 0, double.Epsilon), b = (0, 0, 0, 1);
+
+            Assert.AreEqual((double.Epsilon, 0, 0, -large), a / b);
+        }
+
+        [TestMethod()]
+        public void DivPreservesSubnormalComponentsTest() {
+            double epsilon = double.Epsilon;
+            Quaternion b = (1.5, 0, 0, 0.5);
+            Quaternion a = (double.Epsilon, 0, 0, 0);
+            Quaternion expected = (1, 0, 0, 0);
+
+            Assert.AreEqual(a, epsilon / b);
+            Assert.AreEqual(a, (ddouble)epsilon / b);
+            Assert.AreEqual(expected, a / (ddouble)epsilon);
+        }
+
+        [TestMethod()]
+        public void DivMixedTypesAvoidsOverflowTest() {
+            double large = double.ScaleB(1d, 1023);
+            Complex complex = (large, 0), complexDivisor = (0.75, 0.75);
+            Quaternion quaternion = (large, 0, 0, 0), quaternionDivisor = (0.75, 0.75, 0, 0);
+            ddouble thirds = 2d / (ddouble)3d;
+            Quaternion expected = (thirds, -thirds, 0, 0);
+
+            QuaternionAssert.AreEqual(expected, (quaternion / complexDivisor) / large, 1e-29);
+            QuaternionAssert.AreEqual(expected, (complex / quaternionDivisor) / large, 1e-29);
+        }
+
+        [TestMethod()]
         public void InverseTest() {
             foreach (Quaternion q in new[] { (1, 2, 3, 4), (2, 5, -2, 6), (6, -3, 1, 2), (7, -4, 5, 1), (3, -9, 2, 4), (7, 1, -3, 2), (-3, 5, 2, -1), (1e200, 2e200, 3e200, 4e200), (1e-200, 2e-200, 3e-200, 4e-200) }) {
                 Quaternion s = Quaternion.Inverse(q);

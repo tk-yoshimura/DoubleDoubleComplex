@@ -20,16 +20,42 @@ namespace DoubleDoubleComplex {
                 return y;
             }
             else {
-                return MulMinusI(Log(MulI(z) + Sqrt(1d - z * z)));
+                (ddouble transverse, ddouble imaginary) = InverseCircularParts(z);
+                return (ddouble.Atan2(z.R, transverse), ddouble.CopySign(imaginary, z.I));
             }
         }
 
         public static Complex Acos(Complex z) {
-            return MulMinusI(Log(z + MulI(Sqrt(1d - z * z))));
+            (ddouble transverse, ddouble imaginary) = InverseCircularParts(z);
+            return (ddouble.Atan2(transverse, z.R), -ddouble.CopySign(imaginary, z.I));
         }
 
-        public static Complex Atan(Complex z) {
-            return Ldexp(MulI(Log1p(MulMinusI(z)) - Log1p(MulI(z))), -1);
+        public static Complex Atan(Complex z) => ddouble.IsZero(z.I)
+            ? (ddouble.Atan(z.R), z.I)
+            : MulMinusI(Atanh(MulI(z)));
+
+        private static (ddouble transverse, ddouble imaginary) InverseCircularParts(Complex z) {
+            ddouble x = ddouble.Abs(z.R), y = ddouble.Abs(z.I);
+            if (!IsFinite(z)) {
+                return (ddouble.NaN, ddouble.NaN);
+            }
+            if (ILogB(z) >= 120) {
+                return (y, LogMagnitude(x, y) + ddouble.Ln2);
+            }
+            if (ddouble.IsZero(y) && x <= 1d) {
+                return (ddouble.Sqrt((1d - x) * (1d + x)), ddouble.Zero);
+            }
+
+            ddouble plus = x + 1d, minus = ddouble.Abs(x - 1d);
+            ddouble r = ddouble.Hypot(plus, y), s = ddouble.Hypot(minus, y);
+            ddouble a = ddouble.Ldexp(r + s, -1);
+
+            // Rationalize the hypot differences and take their square roots before combining them.
+            ddouble excess = ddouble.Hypot(y / ddouble.Sqrt(r + plus), y / ddouble.Sqrt(s + minus)) / ddouble.Sqrt2;
+            ddouble rootAminusOne = ddouble.Hypot(ddouble.Sqrt(ddouble.Max(x - 1d, ddouble.Zero)), excess);
+            ddouble rootAminusX = ddouble.Hypot(ddouble.Sqrt(ddouble.Max(1d - x, ddouble.Zero)), excess);
+            ddouble imaginary = ddouble.Log1p(rootAminusOne * (rootAminusOne + ddouble.Sqrt(a + 1d)));
+            return (rootAminusX * ddouble.Sqrt(a + x), imaginary);
         }
 
         internal static partial class Consts {

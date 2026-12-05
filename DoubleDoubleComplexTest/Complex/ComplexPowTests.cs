@@ -7,6 +7,28 @@ namespace DoubleDoubleComplexTests {
 
     [TestClass()]
     public class ComplexPowTests {
+        [TestMethod()]
+        public void PowCombinesMagnitudeFactorsBeforeExponentiationTest() {
+            Complex exponent = (2000, 2000d * ddouble.Ln2 / ddouble.Ldexp(ddouble.Pi, -1));
+            Complex value = Complex.Pow((0, 2), exponent);
+
+            Assert.IsTrue(ddouble.Abs(value.Norm - 1d) < 1e-26);
+        }
+
+        [TestMethod()]
+        public void PowWithLargeIntegerExponentTest() {
+            Assert.AreEqual((0, -1), Complex.Pow(Complex.ImaginaryOne, long.MaxValue));
+            Assert.AreEqual(Complex.One, Complex.Pow(Complex.ImaginaryOne, long.MinValue));
+        }
+
+        [TestMethod()]
+        public void Pow2WithOverflowingMagnitudeTest() {
+            Complex value = Complex.Pow2((1024, ddouble.Ldexp(ddouble.Pi, -2) / ddouble.Ln2));
+
+            Assert.IsTrue(Complex.IsFinite(value));
+            ComplexAssert.AreEqual((ddouble.Sqrt2, ddouble.Sqrt2), Complex.Ldexp(value, -1023), 1e-27);
+        }
+
 
         [TestMethod()]
         public void PowTest() {

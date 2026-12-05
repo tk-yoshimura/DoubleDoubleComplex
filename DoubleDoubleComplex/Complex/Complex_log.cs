@@ -6,32 +6,26 @@ namespace DoubleDoubleComplex {
 
     public partial class Complex {
 
-        public static Complex Log(Complex z) {
-            return new Complex(
-                ddouble.Log(z.Norm),
-                z.Phase
-            );
-        }
+        public static Complex Log(Complex z) => (LogMagnitude(z.R, z.I), z.Phase);
 
-        public static Complex Log2(Complex z) {
-            return new Complex(
-                ddouble.Log2(z.Norm),
-                z.Phase * ddouble.LbE
-            );
-        }
+        public static Complex Log2(Complex z) => ddouble.IsZero(z.I)
+            ? (ddouble.Log2(ddouble.Abs(z.R)), z.Phase * ddouble.LbE)
+            : Log(z) * ddouble.LbE;
 
-        public static Complex Log10(Complex z) {
-            return new Complex(
-                ddouble.Log10(z.Norm),
-                z.Phase / ddouble.Log(10)
-            );
-        }
+        public static Complex Log10(Complex z) => ddouble.IsZero(z.I)
+            ? (ddouble.Log10(ddouble.Abs(z.R)), z.Phase / ddouble.Log(10d))
+            : Log(z, 10d);
 
         public static Complex Log(Complex z, ddouble b) {
             return Log(z) / ddouble.Log(b);
         }
 
         public static Complex Log1p(Complex z) {
+            if (ddouble.Abs(z.R) <= 0.015625d && ddouble.Abs(z.I) <= 0.015625d) {
+                ddouble delta = ddouble.FusedMultiplyAdd(z.R, 2d + z.R, z.I * z.I);
+                return (ddouble.Ldexp(ddouble.Log1p(delta), -1), ddouble.Atan2(z.I, 1d + z.R));
+            }
+
             if (z.R >= -0.125d && z.R <= 0.25d && ddouble.Abs(z.I) <= 0.125d) {
                 ReadOnlyCollection<(ddouble c, ddouble d)> table = Consts.Log.PadeTable;
 
@@ -48,10 +42,37 @@ namespace DoubleDoubleComplex {
                 return y;
             }
             else {
-                Complex y = Log(1d + z);
-
-                return y;
+                Complex shifted = 1d + z;
+                return ddouble.IsPositiveInfinity(shifted.R) && ddouble.IsFinite(z.R) ? Log(z) : Log(shifted);
             }
+        }
+
+        private static ddouble LogMagnitude(ddouble x, ddouble y) {
+            x = ddouble.Abs(x);
+            y = ddouble.Abs(y);
+            if (x < y) {
+                (x, y) = (y, x);
+            }
+            if (ddouble.IsInfinity(x) || ddouble.IsInfinity(y)) {
+                return ddouble.PositiveInfinity;
+            }
+            if (ddouble.IsNaN(x) || ddouble.IsNaN(y)) {
+                return ddouble.NaN;
+            }
+            if (ddouble.IsZero(y)) {
+                return ddouble.Log(x);
+            }
+            if (x >= 0.5d && x <= 1.25d) {
+                // Avoid rounding the magnitude to one before taking the logarithm.
+                ddouble delta = ddouble.FusedMultiplyAdd(x - 1d, x + 1d, y * y);
+                return ddouble.Ldexp(ddouble.Log1p(delta), -1);
+            }
+
+            int exponent = ddouble.ILogB(x);
+            ddouble ratio = exponent < ddouble.NormalMinExponent
+                ? ddouble.Ldexp(y, -exponent) / ddouble.Ldexp(x, -exponent)
+                : y / x;
+            return ddouble.Log(x) + ddouble.Ldexp(ddouble.Log1p(ratio * ratio), -1);
         }
 
         internal static partial class Consts {
