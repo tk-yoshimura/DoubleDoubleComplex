@@ -1,6 +1,7 @@
 ﻿using DoubleDouble;
 using DoubleDoubleComplex;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace DoubleDoubleComplexTests {
@@ -18,6 +19,30 @@ namespace DoubleDoubleComplexTests {
             Complex[] cs = [(1, 2), (2, 5), (6, -3), (7, -3)];
 
             Assert.AreEqual((4, 0.25), cs.Average());
+        }
+
+        [TestMethod()]
+        public void ComplexAverageEnumeratesOnceTest() {
+            int passes = 0;
+
+            Assert.AreEqual((-1, 8), Values().Average());
+            Assert.AreEqual(1, passes);
+
+            IEnumerable<Complex> Values() {
+                Assert.AreEqual(1, ++passes);
+                yield return (3, 4);
+                yield return (-5, 12);
+            }
+        }
+
+        [TestMethod()]
+        public void ComplexAveragePreservesCompensationTest() {
+            ddouble real = 1d + ddouble.Ldexp(1d, -54);
+            ddouble increment = ddouble.Ldexp(1d, -108);
+            Complex[] values = [(real, 0), (increment, 0), (increment, 0), (increment, 0), (increment, 0), (-real, 0)];
+            Complex expected = new Complex(4d * increment, 0) / values.Length;
+
+            Assert.AreEqual(expected, values.Average());
         }
 
         [TestMethod()]

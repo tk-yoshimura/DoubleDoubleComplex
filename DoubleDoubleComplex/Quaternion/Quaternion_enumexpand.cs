@@ -1,6 +1,5 @@
 ﻿using DoubleDouble;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace DoubleDoubleComplex {
 
@@ -8,19 +7,31 @@ namespace DoubleDoubleComplex {
         public static Quaternion Sum(this IEnumerable<Quaternion> source) {
             Quaternion acc = Quaternion.Zero, carry = Quaternion.Zero;
 
-            foreach (var v in source) {
-                Quaternion d = v - carry;
-                Quaternion acc_next = acc + d;
-
-                carry = (acc_next - acc) - d;
-                acc = acc_next;
+            foreach (Quaternion v in source) {
+                Accumulate(v, ref acc, ref carry);
             }
 
             return acc;
         }
 
         public static Quaternion Average(this IEnumerable<Quaternion> source) {
-            return source.Sum() / source.Count();
+            Quaternion acc = Quaternion.Zero, carry = Quaternion.Zero;
+            int count = 0;
+
+            foreach (Quaternion v in source) {
+                Accumulate(v, ref acc, ref carry);
+                count = checked(count + 1);
+            }
+
+            return acc / count;
+        }
+
+        private static void Accumulate(Quaternion v, ref Quaternion acc, ref Quaternion carry) {
+            Quaternion d = v - carry;
+            Quaternion next = acc + d;
+
+            carry = (next - acc) - d;
+            acc = next;
         }
 
         public static IEnumerable<ddouble> R(this IEnumerable<Quaternion> source) {

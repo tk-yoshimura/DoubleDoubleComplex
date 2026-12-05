@@ -1,6 +1,7 @@
 ﻿using DoubleDouble;
 using DoubleDoubleComplex;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace DoubleDoubleComplexTests {
@@ -18,6 +19,20 @@ namespace DoubleDoubleComplexTests {
             Quaternion[] qs = [(1, 2, 3, 4), (2, 5, -2, 6), (6, -3, 1, 2), (7, -3, 5, 1)];
 
             Assert.AreEqual((4, 0.25, 1.75, 3.25), qs.Average());
+        }
+
+        [TestMethod()]
+        public void QuaternionAverageEnumeratesOnceTest() {
+            int passes = 0;
+
+            Assert.AreEqual((0, 2, 0, 2), Values().Average());
+            Assert.AreEqual(1, passes);
+
+            IEnumerable<Quaternion> Values() {
+                Assert.AreEqual(1, ++passes);
+                yield return (1, 2, 2, 0);
+                yield return (-1, 2, -2, 4);
+            }
         }
 
         [TestMethod()]

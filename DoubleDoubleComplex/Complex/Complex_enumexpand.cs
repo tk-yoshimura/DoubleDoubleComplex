@@ -1,6 +1,5 @@
 ﻿using DoubleDouble;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace DoubleDoubleComplex {
 
@@ -8,19 +7,31 @@ namespace DoubleDoubleComplex {
         public static Complex Sum(this IEnumerable<Complex> source) {
             Complex acc = Complex.Zero, carry = Complex.Zero;
 
-            foreach (var v in source) {
-                Complex d = v - carry;
-                Complex acc_next = acc + d;
-
-                carry = (acc_next - acc) - d;
-                acc = acc_next;
+            foreach (Complex v in source) {
+                Accumulate(v, ref acc, ref carry);
             }
 
             return acc;
         }
 
         public static Complex Average(this IEnumerable<Complex> source) {
-            return source.Sum() / source.Count();
+            Complex acc = Complex.Zero, carry = Complex.Zero;
+            int count = 0;
+
+            foreach (Complex v in source) {
+                Accumulate(v, ref acc, ref carry);
+                count = checked(count + 1);
+            }
+
+            return acc / count;
+        }
+
+        private static void Accumulate(Complex v, ref Complex acc, ref Complex carry) {
+            Complex d = v - carry;
+            Complex next = acc + d;
+
+            carry = (next - acc) - d;
+            acc = next;
         }
 
         public static IEnumerable<ddouble> R(this IEnumerable<Complex> source) {

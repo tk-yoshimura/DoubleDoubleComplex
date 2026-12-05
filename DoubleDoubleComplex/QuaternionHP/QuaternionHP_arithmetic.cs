@@ -58,7 +58,7 @@ namespace DoubleDoubleComplex {
             a = Ldexp(a, dividendShift);
             b = Ldexp(b, divisorShift);
             qdouble reciprocal = 1d / b.SquareNorm;
-            QuaternionHP quotient = (a * new QuaternionHP(b.R, -b.I, -b.J, -b.K)) * reciprocal;
+            QuaternionHP quotient = (a * b.Conj) * reciprocal;
             return Ldexp(quotient, divisorShift - dividendShift);
         }
 
@@ -87,8 +87,6 @@ namespace DoubleDoubleComplex {
             qdouble scale = double.ScaleB(a, dividendShift) / b.SquareNorm;
             return Ldexp(b.ConjugateTimes(scale), divisorShift - dividendShift);
         }
-
-        private qdouble SquareNorm => R * R + I * I + J * J + K * K;
 
         private QuaternionHP ConjugateTimes(qdouble scale) =>
             new(R * scale, -I * scale, -J * scale, -K * scale);

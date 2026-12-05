@@ -1,6 +1,7 @@
 ﻿using DoubleDouble;
 using DoubleDoubleComplex;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace DoubleDoubleComplexTests {
@@ -18,6 +19,20 @@ namespace DoubleDoubleComplexTests {
             Octonion[] qs = { (1, 2, 3, 4, 2, 5, 7, 8), (2, 5, -2, 6, 3, 2, 4, 6), (6, -3, 1, 2, 7, 1, 5, 6), (7, -3, 5, 1, -4, -2, 1, 7) };
 
             Assert.AreEqual((4, 0.25, 1.75, 3.25, 2, 1.5, 4.25, 6.75), qs.Average());
+        }
+
+        [TestMethod()]
+        public void OctonionAverageEnumeratesOnceTest() {
+            int passes = 0;
+
+            Assert.AreEqual((-0.5, 2.5, -1, 3.5, -2, 4.5, -3, 4.5), Values().Average());
+            Assert.AreEqual(1, passes);
+
+            IEnumerable<Octonion> Values() {
+                Assert.AreEqual(1, ++passes);
+                yield return (1, 2, 2, 2, 2, 2, 2, 0);
+                yield return (-2, 3, -4, 5, -6, 7, -8, 9);
+            }
         }
 
         [TestMethod()]
