@@ -1,10 +1,12 @@
 using DoubleDouble;
 using DoubleDoubleComplex.Util;
 using System;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
 namespace DoubleDoubleComplex {
     public sealed partial class OctanionHP : IFormattable, IParsable<OctanionHP> {
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private const string units = "ijkwxyz";
 
         public static OctanionHP Parse(string s) {

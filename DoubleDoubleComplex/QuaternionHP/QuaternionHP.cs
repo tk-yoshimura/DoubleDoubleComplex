@@ -1,18 +1,33 @@
 using DoubleDouble;
+using System.Diagnostics;
 
 namespace DoubleDoubleComplex {
+    [DebuggerDisplay("{ToString(),nq}")]
     public sealed partial class QuaternionHP {
         public readonly qdouble R, I, J, K;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public static QuaternionHP Zero { get; } = qdouble.Zero;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public static QuaternionHP NaN { get; } = qdouble.NaN;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public static QuaternionHP One { get; } = qdouble.One;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public static QuaternionHP IOne { get; } = (0, 1, 0, 0);
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public static QuaternionHP JOne { get; } = (0, 0, 1, 0);
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public static QuaternionHP KOne { get; } = (0, 0, 0, 1);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble SquareNorm => R * R + I * I + J * J + K * K;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Norm {
             get {
                 int exponent = Exponent;
@@ -29,9 +44,14 @@ namespace DoubleDoubleComplex {
         }
 
         public qdouble Magnitude => Norm;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public (qdouble x, qdouble y, qdouble z) Vector => (I, J, K);
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public QuaternionHP Conj => Conjugate(this);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public QuaternionHP Normal {
             get {
                 int exponent = Exponent;

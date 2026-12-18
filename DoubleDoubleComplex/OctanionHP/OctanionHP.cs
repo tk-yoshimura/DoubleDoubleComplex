@@ -1,15 +1,24 @@
 using DoubleDouble;
+using System.Diagnostics;
 
 namespace DoubleDoubleComplex {
+    [DebuggerDisplay("{ToString(),nq}")]
     public sealed partial class OctanionHP {
         public readonly qdouble R, I, J, K, W, X, Y, Z;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public static OctanionHP Zero { get; } = qdouble.Zero;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public static OctanionHP NaN { get; } = qdouble.NaN;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public static OctanionHP One { get; } = qdouble.One;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble SquareNorm => R * R + I * I + J * J + K * K + W * W + X * X + Y * Y + Z * Z;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Norm {
             get {
                 int exponent = Exponent;
@@ -26,8 +35,11 @@ namespace DoubleDoubleComplex {
         }
 
         public qdouble Magnitude => Norm;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public OctanionHP Conj => Conjugate(this);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public OctanionHP Normal {
             get {
                 int exponent = Exponent;

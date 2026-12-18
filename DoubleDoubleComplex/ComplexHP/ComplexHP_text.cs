@@ -1,10 +1,12 @@
 using DoubleDouble;
 using DoubleDoubleComplex.Util;
 using System;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
 namespace DoubleDoubleComplex {
     public sealed partial class ComplexHP : IFormattable, IParsable<ComplexHP> {
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private const string units = "i";
 
         public static ComplexHP Parse(string s) {
