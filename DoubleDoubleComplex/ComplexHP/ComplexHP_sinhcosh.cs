@@ -1,5 +1,3 @@
-using DoubleDouble;
-
 namespace DoubleDoubleComplex {
     public sealed partial class ComplexHP {
         public static ComplexHP Sinh(ComplexHP z) => RotateMinusI(Sin(RotateI(z)));

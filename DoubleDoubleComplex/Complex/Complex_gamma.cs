@@ -83,7 +83,7 @@ namespace DoubleDoubleComplex {
 
             static Complex pv(Complex z) {
                 return (z.R, z.I % ddouble.Ldexp(ddouble.Pi, 1));
-            };
+            }
 
             if (z.R < 0.5d) {
                 Complex y = Log(ddouble.Pi / SinPi(z)) - LogGamma(1d - z);
