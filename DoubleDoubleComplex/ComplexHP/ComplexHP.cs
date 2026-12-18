@@ -2,6 +2,8 @@ using DoubleDouble;
 
 namespace DoubleDoubleComplex {
     public sealed partial class ComplexHP {
+        public const char ImaginaryUnit = 'i';
+
         public readonly qdouble R, I;
 
         public static ComplexHP Zero { get; } = qdouble.Zero;

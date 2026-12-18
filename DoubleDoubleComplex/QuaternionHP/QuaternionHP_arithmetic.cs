@@ -88,6 +88,8 @@ namespace DoubleDoubleComplex {
             return Ldexp(b.ConjugateTimes(scale), divisorShift - dividendShift);
         }
 
+        public static QuaternionHP Inverse(QuaternionHP q) => qdouble.One / q;
+
         private QuaternionHP ConjugateTimes(qdouble scale) =>
             new(R * scale, -I * scale, -J * scale, -K * scale);
     }

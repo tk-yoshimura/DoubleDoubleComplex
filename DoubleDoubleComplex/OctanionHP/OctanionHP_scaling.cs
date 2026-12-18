@@ -7,6 +7,8 @@ namespace DoubleDoubleComplex {
             qdouble.Ldexp(o.W, n), qdouble.Ldexp(o.X, n), qdouble.Ldexp(o.Y, n), qdouble.Ldexp(o.Z, n)
         );
 
+        public static int ILogB(OctanionHP o) => o.Exponent;
+
         private int Exponent => int.Max(
             int.Max(int.Max(qdouble.ILogB(R), qdouble.ILogB(I)), int.Max(qdouble.ILogB(J), qdouble.ILogB(K))),
             int.Max(int.Max(qdouble.ILogB(W), qdouble.ILogB(X)), int.Max(qdouble.ILogB(Y), qdouble.ILogB(Z)))

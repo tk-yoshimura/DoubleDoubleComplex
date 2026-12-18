@@ -5,6 +5,8 @@ namespace DoubleDoubleComplex {
         public readonly qdouble R, I, J, K, W, X, Y, Z;
 
         public static OctanionHP Zero { get; } = qdouble.Zero;
+        public static OctanionHP NaN { get; } = qdouble.NaN;
+        public static OctanionHP One { get; } = qdouble.One;
 
         public qdouble SquareNorm => R * R + I * I + J * J + K * K + W * W + X * X + Y * Y + Z * Z;
 
@@ -15,9 +17,7 @@ namespace DoubleDoubleComplex {
                     return qdouble.Zero;
                 }
                 if (exponent == int.MaxValue) {
-                    bool hasInfinity = qdouble.IsInfinity(R) || qdouble.IsInfinity(I) || qdouble.IsInfinity(J) || qdouble.IsInfinity(K) ||
-                                       qdouble.IsInfinity(W) || qdouble.IsInfinity(X) || qdouble.IsInfinity(Y) || qdouble.IsInfinity(Z);
-                    return hasInfinity ? qdouble.PositiveInfinity : qdouble.NaN;
+                    return IsInfinity(this) ? qdouble.PositiveInfinity : qdouble.NaN;
                 }
 
                 OctanionHP scaled = Ldexp(this, -exponent);
@@ -36,6 +36,7 @@ namespace DoubleDoubleComplex {
             }
         }
 
+        public static qdouble Abs(OctanionHP z) => z.Norm;
         public static OctanionHP Conjugate(OctanionHP z) => new(z.R, -z.I, -z.J, -z.K, -z.W, -z.X, -z.Y, -z.Z);
 
         public OctanionHP(qdouble r, qdouble i, qdouble j, qdouble k, qdouble w, qdouble x, qdouble y, qdouble z) {

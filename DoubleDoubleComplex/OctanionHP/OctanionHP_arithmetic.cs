@@ -107,6 +107,8 @@ namespace DoubleDoubleComplex {
             return Ldexp(b.ConjugateTimes(scale), divisorShift - dividendShift);
         }
 
+        public static OctanionHP Inverse(OctanionHP o) => qdouble.One / o;
+
         private OctanionHP ConjugateTimes(qdouble scale) =>
             new(R * scale, -I * scale, -J * scale, -K * scale, -W * scale, -X * scale, -Y * scale, -Z * scale);
     }
